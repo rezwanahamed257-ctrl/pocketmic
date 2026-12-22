@@ -100,6 +100,9 @@ jobs:
         run: |
           cp target/release/pocketmic.exe dist/pocketmic-windows.exe
           cp app/target/release/pocketmic-desktop.exe dist/pocketmic-desktop-windows.exe
+          # Names the installer script expects.
+          cp target/release/pocketmic.exe dist/pocketmic.exe
+          cp app/target/release/pocketmic-desktop.exe dist/pocketmic-desktop.exe
       - name: Build the installer
         shell: pwsh
         run: |

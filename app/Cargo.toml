@@ -1,0 +1,21 @@
+[package]
+name = "pocketmic-desktop"
+version = "1.0.0"
+edition = "2021"
+description = "PocketMic desktop window"
+license = "MIT"
+
+# Own workspace: the window shell is built separately from the core binary.
+[workspace]
+
+[dependencies]
+pocketmic = { path = "../crates/pocketmic" }
+tokio = { version = "1", features = ["rt-multi-thread"] }
+wry = "0.58"
+tao = "0.38"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

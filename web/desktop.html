@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PocketMic</title>
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="desktop.css" />
+  </head>
+  <body data-state="idle">
+    <main class="panel">
+      <header class="bar">
+        <div class="brand">
+          <span class="wordmark">PocketMic</span>
+          <span class="version" id="version"></span>
+          <button class="link-btn" id="checkUpdate" type="button">Check for updates</button>
+        </div>
+        <span class="pill" id="pill" role="status" aria-live="polite">
+          <i class="dot"></i>
+          <span id="pillText">waiting for phone</span>
+          <span class="meta"><span id="pillMeta"></span></span>
+        </span>
+      </header>
+
+      <section class="update-bar" id="updateBar" hidden>
+        <span class="update-text" id="updateText"></span>
+        <button class="mini-btn" id="updateBtn" type="button">Update now</button>
+      </section>
+
+      <div class="grid">
+        <section class="card">
+          <p class="label">Audio output</p>
+          <div class="select-wrap">
+            <select id="deviceSelect" aria-label="Audio output device">
+              <option>loading…</option>
+            </select>
+          </div>
+
+          <canvas class="scope" id="scope" aria-label="Microphone level history"></canvas>
+
+          <div class="stats">
+            <div>
+              <span>Buffer</span>
+              <strong id="buffer">—</strong>
+            </div>
+            <div>
+              <span>Rate</span>
+              <strong id="rate">—</strong>
+            </div>
+            <div>
+              <span>Drops</span>
+              <strong id="drops">0</strong>
+            </div>
+            <div>
+              <span>Delay</span>
+              <strong id="delay">—</strong>
+            </div>
+          </div>
+
+          <p class="profile" id="profile"></p>
+        </section>
+
+        <section class="card card-qr">
+          <p class="label">Scan to connect</p>
+          <div class="qr-plate">
+            <img id="qr" src="/api/qr.svg" alt="QR code with the pairing link" />
+          </div>
+          <div class="url" id="url">—</div>
+          <div class="qr-actions">
+            <button class="btn" id="copy" type="button">Copy link</button>
+            <button class="btn" id="openSetup" type="button">Setup page</button>
+          </div>
+        </section>
+      </div>
+
+      <section class="strip">
+        <div class="strip-item">
+          <p class="label">Virtual mic · Discord, Zoom, OBS</p>
+          <div class="strip-row">
+            <p class="strip-text" id="virtualState">Checking your audio devices…</p>
+            <button class="mini-btn" id="virtualBtn" type="button" hidden>Use it</button>
+          </div>
+          <p class="strip-hint" id="virtualHint"></p>
+        </div>
+
+        <div class="strip-item strip-setup">
+          <p class="label">First time on a phone</p>
+          <div class="strip-row">
+            <img class="mini-qr" id="setupQr" src="/api/qr.svg?for=setup" alt="QR code for the one-time setup page" />
+            <div>
+              <p class="strip-text">Scan this once to install the Android app (it keeps working with the screen locked), or to trust this PC on iPhone.</p>
+              <p class="strip-hint">
+                Setup page: <a id="setupLink" href="#" target="_blank" rel="noreferrer">—</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <p class="note">
+        Same Wi-Fi on both devices. Use <b>headphones</b> so the phone does not hear the speakers.
+      </p>
+    </main>
+    <script src="desktop.js"></script>
+  </body>
+</html>

@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080a" />
+    <title>PocketMic — one-time setup</title>
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <style>
+      :root {
+        --ink: #07080a;
+        --surface: #0e1014;
+        --surface-2: #12151a;
+        --line: #1b1f26;
+        --text: #edf1f5;
+        --muted: #868f9b;
+        --dim: #5c6470;
+        --signal: #5bf0c0;
+        --mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body {
+        margin: 0;
+        min-height: 100%;
+        padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+        background: radial-gradient(120% 60% at 50% 0%, #10141a 0%, var(--ink) 55%);
+        color: var(--text);
+        font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main { max-width: 430px; margin: 0 auto; }
+      .tag {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      h1 { margin: 8px 0 6px; font-size: 27px; line-height: 1.15; letter-spacing: -0.02em; }
+      .lead { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+      .card {
+        position: relative;
+        margin-bottom: 12px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(180deg, var(--surface-2), var(--surface) 55%, #0b0d11);
+      }
+      .step { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
+      .num {
+        display: grid;
+        place-items: center;
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        border: 1px solid rgba(91, 240, 192, 0.4);
+        color: var(--signal);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      h2 { margin: 0; font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+      p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+      p:last-child { margin-bottom: 0; }
+      b { color: var(--text); font-weight: 600; }
+      code {
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--text);
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        margin-top: 12px;
+        padding: 14px;
+        border: 1px solid rgba(91, 240, 192, 0.45);
+        border-radius: 14px;
+        background: rgba(91, 240, 192, 0.12);
+        color: var(--signal);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: transform 0.1s ease, background 0.2s ease;
+      }
+      .btn:active { transform: scale(0.985); background: rgba(91, 240, 192, 0.2); }
+      .btn.plain {
+        border-color: var(--line);
+        background: transparent;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 12.5px;
+        padding: 11px;
+      }
+      .android-only, .ios-only { display: none; }
+      .android-only.on, .ios-only.on { display: block; }
+      .fine { margin-top: 16px; font-size: 11px; color: var(--dim); line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="tag">PocketMic · one-time setup</span>
+      <h1>Make this phone a mic that stays ready.</h1>
+      <p class="lead">
+        Two short steps. After that the app opens from your home screen, remembers your PC, and
+        stops asking for anything.
+      </p>
+
+      <!-- Android: the native app is the main path. It runs as its own app, not in Chrome. -->
+      <section class="card android-only">
+        <div class="step"><span class="num">1</span><h2>Install the PocketMic app</h2></div>
+        <p>
+          This is a separate app with its own icon. It does <b>not</b> run inside Chrome, and your
+          microphone keeps working with the screen locked. No certificate step is needed.
+        </p>
+        <p>
+          1. Tap the button and install <code>PocketMic.apk</code>. If Chrome asks, allow
+          <b>Install unknown apps</b> for Chrome.
+        </p>
+        <p>
+          2. Open <b>PocketMic</b> from your app list. Copy the phone link on your PC and paste it
+          into the address box in the app.
+        </p>
+        <p>3. Tap <b>Start mic</b> and allow the microphone. Lock the screen and talk.</p>
+        <a class="btn" href="/pocketmic.apk" download="PocketMic.apk">Download PocketMic.apk</a>
+        <p class="fine">
+          Android 10 or newer. When your PC gets a new version, the app offers the update by itself.
+          Android may warn that this app is from an unknown developer or is not in the Play Store.
+          That is normal: the app comes from your own PC and talks only to it.
+        </p>
+      </section>
+
+      <!-- Android fallback: the browser version still works, but only with the screen on. -->
+      <section class="card android-only">
+        <div class="step"><span class="num">2</span><h2>No install? Use it in Chrome</h2></div>
+        <p>
+          Chrome stops the microphone about 5 seconds after the screen turns off. Use this only
+          for a quick test.
+        </p>
+        <p>
+          1. Tap the button below. The file goes to your <b>Downloads</b> folder. Open
+          <b>Settings → Security → Encryption &amp; credentials → Install a certificate →
+          CA certificate → Install anyway</b> and pick <code>pocketmic-ca.crt</code> from Downloads.
+          Close Chrome fully and open it again.
+        </p>
+        <p>
+          2. Open the PocketMic link shown on your PC (scan the QR code in the PocketMic window),
+          then choose <b>Install</b>, or use ⋮ → Add to Home screen.
+        </p>
+        <a class="btn plain" href="/pocketmic-ca.crt" download="pocketmic-ca.crt">
+          Download pocketmic-ca.crt
+        </a>
+      </section>
+
+      <!-- iPhone: no APK; the web app is the path. -->
+      <section class="card ios-only">
+        <div class="step"><span class="num">1</span><h2>Trust your PC once</h2></div>
+        <p>
+          Your PC makes its own small certificate. Install it and the browser warning stops for
+          good. This is safe: the certificate only says "this is my PC on my Wi-Fi".
+        </p>
+        <p>1. Tap the button below, then <b>Allow</b> the profile download.</p>
+        <p>2. Open <b>Settings → Profile Downloaded → Install</b>.</p>
+        <p>
+          3. Open <b>Settings → General → About → Certificate Trust Settings</b> and turn on
+          <b>PocketMic Local CA</b>.
+        </p>
+        <a class="btn" href="/pocketmic-ca.crt" download="pocketmic-ca.crt">
+          Download pocketmic-ca.crt
+        </a>
+        <p class="fine">
+          iPhone stops the microphone when the screen locks. Keep the screen on while you talk.
+        </p>
+      </section>
+
+      <section class="card ios-only">
+        <div class="step"><span class="num">2</span><h2>Open the app and add it to your home screen</h2></div>
+        <p>
+          Open the PocketMic link shown on your PC (scan the QR code in the PocketMic window), then
+          use Share → <b>Add to Home Screen</b>.
+        </p>
+      </section>
+
+      <p class="fine">
+        Keep both devices on the same Wi-Fi. The phone talks only to your PC. No account, no
+        cloud, nothing leaves your network.
+      </p>
+    </main>
+    <script>
+      const ua = navigator.userAgent || '';
+      const isIOS =
+        /iPad|iPhone|iPod/.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      document.querySelectorAll(isIOS ? '.ios-only' : '.android-only').forEach((el) => el.classList.add('on'));
+    </script>
+  </body>
+</html>

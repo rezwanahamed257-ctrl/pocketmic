@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07080a" />
+    <title>PocketMic — why Chrome says "cannot be installed"</title>
+    <link rel="icon" href="/icon-192.png" type="image/png" />
+    <style>
+      :root {
+        --ink: #07080a;
+        --surface: #0e1014;
+        --surface-2: #12151a;
+        --line: #1b1f26;
+        --text: #edf1f5;
+        --muted: #868f9b;
+        --dim: #5c6470;
+        --signal: #5bf0c0;
+        --warn: #ffb020;
+        --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      }
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      body {
+        margin: 0;
+        min-height: 100%;
+        padding: max(20px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+        background: radial-gradient(120% 60% at 50% 0%, #10141a 0%, var(--ink) 55%);
+        color: var(--text);
+        font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      main { max-width: 430px; margin: 0 auto; }
+      .tag {
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--dim);
+      }
+      h1 { margin: 8px 0 6px; font-size: 26px; line-height: 1.18; letter-spacing: -0.02em; }
+      .lead { margin: 0 0 20px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+      .card {
+        margin-bottom: 12px;
+        padding: 16px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: linear-gradient(180deg, var(--surface-2), var(--surface) 55%, #0b0d11);
+      }
+      .reason {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        margin-bottom: 10px;
+      }
+      .num {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 22px; height: 22px;
+        border-radius: 50%;
+        border: 1px solid rgba(91, 240, 192, 0.4);
+        color: var(--signal);
+        font-family: var(--mono);
+        font-size: 11px;
+      }
+      h2 { margin: 0; font-size: 14px; font-weight: 600; }
+      p { margin: 0 0 10px; font-size: 12.5px; line-height: 1.55; color: var(--muted); }
+      p:last-child { margin-bottom: 0; }
+      b { color: var(--text); font-weight: 600; }
+      ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+      li { margin-bottom: 6px; }
+      code {
+        padding: 1px 5px;
+        border-radius: 5px;
+        background: rgba(255, 255, 255, 0.06);
+        font-family: var(--mono);
+        font-size: 11.5px;
+        color: var(--text);
+      }
+      .btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        margin-top: 12px;
+        padding: 14px;
+        border: 1px solid rgba(91, 240, 192, 0.45);
+        border-radius: 14px;
+        background: rgba(91, 240, 192, 0.12);
+        color: var(--signal);
+        font: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+      .btn:active { background: rgba(91, 240, 192, 0.2); }
+      .btn.plain {
+        margin-top: 8px;
+        border-color: var(--line);
+        background: transparent;
+        color: var(--muted);
+        font-weight: 500;
+        font-size: 12.5px;
+        padding: 11px;
+      }
+      .warn { color: var(--warn); }
+      .fine { margin-top: 16px; font-size: 11px; color: var(--dim); line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <span class="tag">PocketMic · install help</span>
+      <h1>Chrome says “This app cannot be installed”.</h1>
+      <p class="lead">
+        Chrome only installs an app from a page it fully trusts. Right now it does not trust your
+        PC yet. Fix that once, and the Install button works.
+      </p>
+
+      <section class="card">
+        <div class="reason"><span class="num">1</span><h2>Trust your PC (one time)</h2></div>
+        <ol>
+          <li>Open the setup page and tap <b>Download pocketmic-ca.crt</b>.</li>
+          <li><b>Do not tap the downloaded file.</b> Android only installs it from Settings.</li>
+          <li>Settings → Security → Encryption &amp; credentials → <b>Install a certificate</b> → <b>CA certificate</b>.</li>
+          <li>In the file picker open <b>Downloads</b> and choose <code>pocketmic-ca.crt</code>.</li>
+          <li>Close Chrome completely (open Recent apps and swipe it away), then open it again.</li>
+        </ol>
+        <p class="fine">
+          After this the warning in the address bar is gone, and the app can install.
+        </p>
+        <a class="btn" href="/trust">Open the setup page</a>
+      </section>
+
+      <section class="card">
+        <div class="reason"><span class="num">2</span><h2>Install it, or make a shortcut</h2></div>
+        <p>Open the app again and tap <b>Install PocketMic</b>. Chrome asks one question; say yes.</p>
+        <p>
+          If Chrome still refuses, open its menu (⋮) → <b>Add to Home screen</b> →
+          <b>Create shortcut</b>. It opens the same app from your home screen.
+        </p>
+        <a class="btn plain" href="/?">Back to the app</a>
+      </section>
+
+      <p class="fine">
+        Still stuck? Some phone brands move the certificate screen. Search “install CA certificate”
+        plus your phone model. The file never leaves your Wi-Fi.
+      </p>
+    </main>
+  </body>
+</html>

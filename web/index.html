@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#050708" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>PocketMic</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon.svg" type="image/svg+xml" />
+    <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+    <link rel="apple-touch-icon" href="icon-192.png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-state="idle">
+    <div class="ambient" aria-hidden="true"></div>
+    <main class="app">
+      <header class="bar">
+        <span class="wordmark">PocketMic</span>
+        <span class="pill" id="pill" role="status" aria-live="polite">
+          <i class="dot"></i>
+          <span id="pillText">waiting</span>
+          <span class="meta"><span id="pillMeta"></span></span>
+        </span>
+      </header>
+
+      <section class="stage">
+        <div class="orb-glow" aria-hidden="true"></div>
+        <canvas id="ring" class="ring" aria-hidden="true"></canvas>
+        <button id="mic" class="mic" type="button" aria-pressed="false" aria-label="Start sending audio">
+          <svg viewBox="0 0 24 24" width="56" height="56" aria-hidden="true">
+            <rect x="9" y="2.5" width="6" height="11" rx="3" />
+            <path d="M5.5 11a6.5 6.5 0 0 0 13 0" fill="none" stroke-width="1.7" stroke-linecap="round" />
+            <path d="M12 17.5V21.5" fill="none" stroke-width="1.7" stroke-linecap="round" />
+          </svg>
+        </button>
+      </section>
+
+      <p class="hint" id="hint">Tap to send this phone's microphone to the PC.</p>
+
+      <div class="tele" role="group" aria-label="Connection facts">
+        <div class="tele-item fact-delay">
+          <span class="tele-pill"><i class="tele-dot"></i><b id="delay">—</b></span>
+          <span class="tele-key">Delay</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-pill"><i class="tele-dot"></i><b id="buffer">—</b></span>
+          <span class="tele-key">Buffer</span>
+        </div>
+        <div class="tele-item">
+          <span class="tele-pill"><i class="tele-dot"></i><b id="net">—</b></span>
+          <span class="tele-key">Network</span>
+        </div>
+      </div>
+
+      <section class="radar-card" aria-label="Link range">
+        <div class="radar-wrap">
+          <canvas id="radar" class="radar" aria-hidden="true"></canvas>
+        </div>
+        <div class="radar-side">
+          <div class="radar-head">
+            <span class="label">Link range</span>
+            <span class="readout" id="rangeZone">—</span>
+          </div>
+          <div class="radar-meter" aria-hidden="true"><i id="rangeFill"></i></div>
+          <p class="mini" id="rangeNote">Start audio to see how far you are from the PC.</p>
+        </div>
+      </section>
+
+      <section class="rack">
+        <div class="rack-head">
+          <h2>Sound</h2>
+          <output class="readout" id="gainReadout">0 dB</output>
+        </div>
+
+        <div class="knob-row">
+          <div
+            class="knob"
+            id="knob"
+            role="slider"
+            tabindex="0"
+            aria-label="Input level in decibels"
+            aria-valuemin="-12"
+            aria-valuemax="24"
+            aria-valuenow="0"
+          >
+            <svg viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="knob-track" cx="50" cy="50" r="42" />
+              <circle class="knob-arc" id="knobArc" cx="50" cy="50" r="42" />
+              <circle class="knob-cap" cx="50" cy="50" r="30" />
+              <line class="knob-tick" id="knobTick" x1="50" y1="28" x2="50" y2="16" />
+            </svg>
+          </div>
+          <div class="knob-side">
+            <p class="label">Input level</p>
+            <p class="mini" id="gainNote">Move the knob up if people say you are quiet.</p>
+            <button class="chip-btn" id="louder" type="button">Louder +6 dB</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <span class="label">Delay mode</span>
+          <div class="seg" id="modeSeg" role="radiogroup" aria-label="Delay mode">
+            <button type="button" data-v="ultra" role="radio">Ultra</button>
+            <button type="button" data-v="balanced" role="radio">Balanced</button>
+            <button type="button" data-v="stable" role="radio">Stable</button>
+            <i class="seg-thumb"></i>
+          </div>
+        </div>
+      </section>
+
+      <section class="week">
+        <div class="week-head">
+          <h2>This week</h2>
+          <span class="readout" id="weekTotal">0 min</span>
+        </div>
+        <div class="week-bars" id="weekBars"></div>
+        <div class="goal">
+          <div class="goal-top">
+            <span>Today</span>
+            <span id="todayVal">0 / 30 min</span>
+          </div>
+          <div class="goal-track"><i id="goalFill"></i></div>
+        </div>
+      </section>
+
+      <button class="install" id="install" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path d="M12 3v11m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+        </svg>
+        <span>Install PocketMic</span>
+        <em id="installNote">Open from your home screen</em>
+      </button>
+    </main>
+    <script src="app.js"></script>
+  </body>
+</html>

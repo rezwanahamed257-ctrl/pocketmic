@@ -1,0 +1,176 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux audio library
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev
+      - name: Version matches the tag
+        run: |
+          want="${GITHUB_REF_NAME#v}"
+          core=$(grep -m1 '^version' crates/pocketmic/Cargo.toml | sed 's/.*"\(.*\)"/\1/')
+          app=$(grep -m1 '^version' app/Cargo.toml | sed 's/.*"\(.*\)"/\1/')
+          if [ "$core" != "$want" ] || [ "$app" != "$want" ]; then
+            echo "::error::Tag is v$want but Cargo.toml says core=$core app=$app. Bump both first."
+            exit 1
+          fi
+      - run: cargo test --locked -p pocketmic
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Android platform and build tools
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - name: Version from the tag
+        id: ver
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          IFS=. read -r major minor patch <<< "$v"
+          echo "name=$v" >> "$GITHUB_OUTPUT"
+          echo "code=$((major * 10000 + minor * 100 + patch))" >> "$GITHUB_OUTPUT"
+      - name: Decode the signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::Add the ANDROID_KEYSTORE_BASE64 secret (base64 of the Android keystore)."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+      - name: Build the APK
+        env:
+          APK_VERSION_NAME: ${{ steps.ver.outputs.name }}
+          APK_VERSION_CODE: ${{ steps.ver.outputs.code }}
+          POCKETMIC_KEYSTORE: ${{ runner.temp }}/release.keystore
+          POCKETMIC_KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          POCKETMIC_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          POCKETMIC_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          JAVA_HOME="$JAVA_HOME" \
+          ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar" \
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0" \
+            bash android/build.sh
+          mkdir -p dist
+          cp android/build/PocketMic.apk android/build/PocketMic.apk.version dist/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: |
+            dist/PocketMic.apk
+            dist/PocketMic.apk.version
+
+  windows:
+    needs: android
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build relay
+        run: cargo build --release --locked
+      - name: Build desktop window
+        run: cargo build --release --locked --manifest-path app/Cargo.toml
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: dist
+      - name: Collect
+        shell: bash
+        run: |
+          cp target/release/pocketmic.exe dist/pocketmic-windows.exe
+          cp app/target/release/pocketmic-desktop.exe dist/pocketmic-desktop-windows.exe
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $v = "${{ github.ref_name }}".TrimStart('v')
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$v" "installer\pocketmic.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            dist/pocketmic-windows.exe
+            dist/pocketmic-desktop-windows.exe
+            dist/PocketMic-Setup-*.exe
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            name: macos
+          - os: ubuntu-latest
+            name: linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Linux audio and webview libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libwebkit2gtk-4.1-dev libsoup-3.0-dev \
+            libjavascriptcoregtk-4.1-dev libgtk-3-dev pkg-config
+      - name: Build relay
+        run: cargo build --release --locked
+      - name: Build desktop window
+        run: cargo build --release --locked --manifest-path app/Cargo.toml
+      - name: Collect
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp target/release/pocketmic dist/pocketmic-${{ matrix.name }}
+          cp app/target/release/pocketmic-desktop dist/pocketmic-desktop-${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: dist/*
+
+  release:
+    needs: [test, android, windows, desktop]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Release metadata
+        run: |
+          v="${GITHUB_REF_NAME#v}"
+          tag="${GITHUB_REF_NAME}"
+          base="https://github.com/${GITHUB_REPOSITORY}/releases/download/${tag}"
+          cat > dist/latest.json <<EOF
+          {
+            "version": "${v}",
+            "release_url": "https://github.com/${GITHUB_REPOSITORY}/releases/tag/${tag}",
+            "windows_installer": "${base}/PocketMic-Setup-${v}.exe",
+            "apk": "${base}/PocketMic.apk"
+          }
+          EOF
+          cd dist
+          find . -maxdepth 1 -type f ! -name SHA256SUMS.txt -printf '%f\n' | sort | xargs sha256sum > SHA256SUMS.txt
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "PocketMic $GITHUB_REF_NAME" --generate-notes --verify-tag

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PocketMic — use your phone as a PC microphone</title>
+<meta name="description" content="Use your phone as your PC microphone over Wi-Fi. Free and open source. Windows installer and Android APK.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 56px;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: #0f1216; color: #e8edf2; line-height: 1.5;
+  }
+  main { max-width: 640px; margin: 0 auto; }
+  .head { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+  .head img { width: 56px; height: 56px; border-radius: 14px; }
+  h1 { font-size: 1.7rem; margin: 0; }
+  .tag { color: #9fb0c0; margin: 0 0 26px; }
+  .btn {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; margin: 12px 0; border-radius: 14px;
+    background: #1a2028; border: 1px solid #2c3743;
+    color: #e8edf2; text-decoration: none;
+  }
+  .btn:hover { background: #202833; border-color: #3b4a5a; }
+  .btn.primary { background: #1f6feb; border-color: #1f6feb; }
+  .btn.primary:hover { background: #2b7cf5; }
+  .btn b { display: block; font-size: 1.05rem; }
+  .btn span { font-size: .88rem; color: #c8d4df; }
+  .btn.primary span { color: #e3efff; }
+  h2 { font-size: 1.1rem; margin: 30px 0 8px; }
+  p, li { color: #c3cfda; font-size: .95rem; }
+  ul, ol { padding-left: 20px; margin: 6px 0; }
+  li { margin: 4px 0; }
+  a { color: #7cb8ff; }
+  .note {
+    margin-top: 26px; padding: 14px 16px; border-radius: 12px;
+    background: #18202a; border: 1px solid #2c3743; font-size: .9rem;
+  }
+  footer { margin-top: 34px; font-size: .85rem; color: #8fa0b0; }
+</style>
+</head>
+<body>
+<main>
+  <div class="head">
+    <img src="icon.png" alt="PocketMic icon">
+    <h1>PocketMic</h1>
+  </div>
+  <p class="tag">Use your phone as your PC microphone over Wi-Fi. Free, open source, no account. Audio never leaves your Wi-Fi.</p>
+
+  <a class="btn primary" href="https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest/download/PocketMic-Setup.exe">
+    <b>Download for Windows</b>
+    <span>.exe installer · Windows 10 or 11 · no admin rights</span>
+  </a>
+  <a class="btn" href="https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest/download/PocketMic.apk">
+    <b>Download for Android</b>
+    <span>.apk app · Android 10 or newer · keeps the mic on with the screen locked</span>
+  </a>
+
+  <h2>Install on Windows</h2>
+  <ol>
+    <li>Run the downloaded <code>PocketMic-Setup.exe</code>.</li>
+    <li>If Windows shows "Windows protected your PC", click <b>More info → Run anyway</b>. The installer is not code-signed yet.</li>
+    <li>Start PocketMic and allow it on private networks if Windows Firewall asks.</li>
+  </ol>
+
+  <h2>Install on Android</h2>
+  <ol>
+    <li>Open this page in your <b>phone browser</b> and tap <b>Download for Android</b>.</li>
+    <li>Open the downloaded APK and allow installs from this source if Android asks.</li>
+    <li>In PocketMic on the PC, press <b>Copy link</b>, paste the link in the phone app, and allow the microphone.</li>
+  </ol>
+
+  <div class="note">
+    <b>Phone users:</b> no GitHub account is needed. If GitHub asks you to log in on mobile, sign in with a free account in the phone browser, then install the APK on the phone. You can also scan the setup QR code in the PocketMic window on your PC.
+  </div>
+
+  <h2>Links</h2>
+  <ul>
+    <li><a href="https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest">All releases and checksums</a></li>
+    <li><a href="https://github.com/rezwanahamed257-ctrl/pocketmic">Source code and full guide (README)</a></li>
+    <li><a href="https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest/download/PocketMic.apk">Direct Android APK</a></li>
+  </ul>
+
+  <footer>PocketMic · MIT license · Your phone, your Wi-Fi, your microphone.</footer>
+</main>
+</body>
+</html>

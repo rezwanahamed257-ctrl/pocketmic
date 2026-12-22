@@ -10,6 +10,16 @@ phone (Android app, or browser)  ──Wi-Fi PCM──▶  PC: PocketMic  ──
 | --- | --- |
 | ![Phone page](docs/preview-phone.png) | ![Desktop panel](docs/preview-desktop.png) |
 
+## Download
+
+- **Windows:** [PocketMic-Setup.exe](https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest/download/PocketMic-Setup.exe) (installer, latest release)
+- **Android:** [PocketMic.apk](https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest/download/PocketMic.apk) (app, latest release)
+- **Simple page for phones and PCs:** <https://rezwanahamed257-ctrl.github.io/pocketmic/>
+- **All files and checksums:** [Releases](https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest)
+
+No GitHub account is needed to download. If GitHub asks you to log in on a phone, sign in
+with a free account in the phone browser, then install the APK on the phone.
+
 ## What it does
 
 - Sends the phone microphone to the PC with about 18 ms delay on a normal home Wi-Fi.
@@ -31,8 +41,8 @@ phone (Android app, or browser)  ──Wi-Fi PCM──▶  PC: PocketMic  ──
 
 ## Install on Windows
 
-1. Open [Releases](https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest) and download
-   `PocketMic-Setup-<version>.exe`.
+1. Download `PocketMic-Setup.exe` from the [Download](#download) links above (or pick a
+   versioned file on [Releases](https://github.com/rezwanahamed257-ctrl/pocketmic/releases/latest)).
 2. Run it. The installer is per-user and needs no administrator rights.
    Windows may show "Windows protected your PC" because the installer is not code-signed yet.
    Click **More info → Run anyway**.

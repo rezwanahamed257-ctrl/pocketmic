@@ -109,13 +109,16 @@ jobs:
           $v = "${{ github.ref_name }}".TrimStart('v')
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyAppVersion=$v" "installer\pocketmic.iss"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Stable installer copy
+        shell: bash
+        run: cp dist/PocketMic-Setup-*.exe dist/PocketMic-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: windows
           path: |
             dist/pocketmic-windows.exe
             dist/pocketmic-desktop-windows.exe
-            dist/PocketMic-Setup-*.exe
+            dist/PocketMic-Setup*.exe
 
   desktop:
     strategy:

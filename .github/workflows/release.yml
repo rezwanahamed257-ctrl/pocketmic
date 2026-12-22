@@ -175,4 +175,4 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --title "PocketMic $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "PocketMic $GITHUB_REF_NAME" --notes "PocketMic $GITHUB_REF_NAME"

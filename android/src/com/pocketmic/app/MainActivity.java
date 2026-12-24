@@ -11,6 +11,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.PowerManager;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.View;
@@ -52,6 +53,7 @@ public class MainActivity extends Activity {
     private EditText tokenInput;
     private TextView errorText;
     private Button actionButton;
+    private Button batteryButton;
 
     private int dp(int v) {
         return Math.round(v * getResources().getDisplayMetrics().density);
@@ -210,9 +212,29 @@ public class MainActivity extends Activity {
         lp.topMargin = dp(10);
         root.addView(actionButton, lp);
 
+        batteryButton = new Button(this);
+        batteryButton.setTextSize(14);
+        batteryButton.setAllCaps(false);
+        batteryButton.setTypeface(null, Typeface.BOLD);
+        batteryButton.setStateListAnimator(null);
+        batteryButton.setTextColor(0xFFE8ECF2);
+        batteryButton.setBackground(box(0xFF11161A, 16, 0xFF1E2A2C));
+        batteryButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                requestBatteryExemption();
+            }
+        });
+        lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48));
+        lp.topMargin = dp(10);
+        root.addView(batteryButton, lp);
+
         TextView note = new TextView(this);
         note.setText("A small notification stays on while it is live. Android keeps the "
-                + "microphone open with it, even when the screen is locked. Nothing leaves your Wi-Fi.");
+                + "microphone open with it, even when the screen is locked. If the mic stops "
+                + "when you lock the screen, allow PocketMic to run in the background. "
+                + "Nothing leaves your Wi-Fi.");
         note.setTextColor(0xFF6E7C7A);
         note.setTextSize(12);
         note.setPadding(0, dp(18), 0, 0);
@@ -221,6 +243,7 @@ public class MainActivity extends Activity {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         addressInput.setText(p.getString("address", ""));
         tokenInput.setText(p.getString("token", ""));
+        paintBatteryButton();
 
         frame.addView(scroll, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -255,12 +278,14 @@ public class MainActivity extends Activity {
         }
         startMicService();
         showUi();
+        askBatteryExemptionOnce();
         checkForUpdate();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        paintBatteryButton();
         if (!setupShown && configured()) checkForUpdate();
     }
 
@@ -276,6 +301,8 @@ public class MainActivity extends Activity {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
             startMicService();
             showUi();
+            askBatteryExemptionOnce();
+            checkForUpdate();
         } else if (errorText != null) {
             errorText.setText("Microphone permission is required.");
         }
@@ -284,6 +311,57 @@ public class MainActivity extends Activity {
     private void startMicService() {
         Intent i = new Intent(this, MicService.class).setAction(MicService.ACTION_START);
         startForegroundService(i);
+    }
+
+    /* ---------------- background use ----------------
+     * Some phones stop a microphone service when the screen locks unless the
+     * app is exempt from battery limits. Ask once, and keep a button for later.
+     */
+
+    private boolean batteryExempt() {
+        try {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+        } catch (Exception e) {
+            return true;
+        }
+    }
+
+    private void paintBatteryButton() {
+        if (batteryButton == null) return;
+        batteryButton.setText(batteryExempt() ? "Background use: allowed" : "Allow background use");
+    }
+
+    private void askBatteryExemptionOnce() {
+        if (batteryExempt()) return;
+        SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        if (p.getBoolean("asked_battery", false)) return;
+        p.edit().putBoolean("asked_battery", true).apply();
+        requestBatteryExemption();
+    }
+
+    private void requestBatteryExemption() {
+        if (batteryExempt()) {
+            paintBatteryButton();
+            return;
+        }
+        try {
+            Intent i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+            i.setData(Uri.parse("package:" + getPackageName()));
+            startActivity(i);
+            return;
+        } catch (Exception ignored) {
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+            return;
+        } catch (Exception ignored) {
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:" + getPackageName())));
+        } catch (Exception ignored) {
+        }
     }
 
     @Override
@@ -551,5 +629,6 @@ public class MainActivity extends Activity {
             return;
         }
         startMicService();
+        askBatteryExemptionOnce();
     }
 }

@@ -2262,7 +2262,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "pocketmic"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "axum",
  "axum-server",
@@ -2280,7 +2280,7 @@ dependencies = [
 
 [[package]]
 name = "pocketmic-desktop"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "pocketmic",
  "tao",

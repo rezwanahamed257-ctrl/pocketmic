@@ -1,11 +1,11 @@
 ; PocketMic Windows installer (Inno Setup 6).
 ;
-; Build:  ISCC.exe /DMyAppVersion=1.0.0 installer\pocketmic.iss
+; Build:  ISCC.exe /DMyAppVersion=1.0.1 installer\pocketmic.iss
 ; Needs:  dist\pocketmic-desktop.exe, dist\pocketmic.exe,
 ;         dist\PocketMic.apk, dist\PocketMic.apk.version, installer\pocketmic.ico
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.0.0"
+  #define MyAppVersion "1.0.1"
 #endif
 
 #define MyAppName "PocketMic"

@@ -18,7 +18,7 @@ OUT="$ROOT/build"
 : "${BUILD_TOOLS:?set BUILD_TOOLS}"
 
 # Version shown in the app and compared by the update check.
-VERSION_NAME="${APK_VERSION_NAME:-1.0.0}"
+VERSION_NAME="${APK_VERSION_NAME:-1.0.1}"
 VERSION_CODE="${APK_VERSION_CODE:-1}"
 
 JAVA="$JAVA_HOME/bin/java"

@@ -5,13 +5,13 @@ pushed. Users then get the update from the PocketMic window (PC) and from the ph
 
 ## What the workflow does
 
-A tag such as `v1.0.1` starts five jobs:
+A tag such as `v1.0.1` starts four jobs:
 
 1. **test** — checks that both `Cargo.toml` files have the tag version, then runs the Rust tests.
 2. **android** — builds and signs `PocketMic.apk`, using the keystore from GitHub secrets.
 3. **windows** — builds the relay and desktop app, then the Inno Setup installer
    `PocketMic-Setup-<version>.exe` (which includes the APK).
-4. **desktop** — builds macOS and Linux binaries.
+4. **desktop** — builds the Linux binaries.
 5. **release** — writes `latest.json` and `SHA256SUMS.txt` and publishes a GitHub Release with all
    files.
 

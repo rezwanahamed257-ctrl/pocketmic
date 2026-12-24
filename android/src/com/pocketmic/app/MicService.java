@@ -71,8 +71,13 @@ public class MicService extends Service {
     }
 
     private Thread worker;
-    private volatile boolean stop = false;
+    private volatile int session = 0;
     private volatile WsClient ws;
+
+    /** True when a newer start or a stop request replaced the worker with this id. */
+    private boolean stopped(int id) {
+        return id != session;
+    }
     private PowerManager.WakeLock wake;
     private WifiManager.WifiLock wifi;
     private BroadcastReceiver screenReceiver;
@@ -160,8 +165,20 @@ public class MicService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         String action = intent != null ? intent.getAction() : null;
         if (ACTION_STOP.equals(action)) {
-            stop = true;
+            session++;
             stopForeground(true);
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        try {
+            startForeground(NOTIF_ID, buildNotification("Connecting…"),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
+        } catch (Exception e) {
+            // Android 14+ can refuse a microphone service that the system restarted
+            // while the app was in the background. Stop quietly; the next tap starts it.
+            state = "error";
+            hint = "Open PocketMic and tap the microphone to start again.";
+            running = false;
             stopSelf();
             return START_NOT_STICKY;
         }
@@ -176,16 +193,15 @@ public class MicService extends Service {
             stopSelf();
             return START_NOT_STICKY;
         }
-        startForeground(NOTIF_ID, buildNotification("Connecting…"),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE);
-        if (worker != null && worker.isAlive()) {
-            stop = true;
+        // Each start gets its own id, so an old worker exits without touching the new one.
+        final int mySession = ++session;
+        Thread old = worker;
+        if (old != null && old.isAlive()) {
             try {
-                worker.join(600);
+                old.join(1200);
             } catch (InterruptedException ignored) {
             }
         }
-        stop = false;
         running = true;
         bufferMs = 0;
         netMs = 0;
@@ -196,7 +212,7 @@ public class MicService extends Service {
         worker = new Thread(new Runnable() {
             @Override
             public void run() {
-                runLoop(host, port, token);
+                runLoop(mySession, host, port, token);
             }
         }, "pocketmic-mic");
         worker.start();
@@ -256,9 +272,9 @@ public class MicService extends Service {
         throw new IllegalStateException("cannot open the microphone");
     }
 
-    private void sleep(long ms) {
+    private void sleep(int id, long ms) {
         long end = SystemClock.elapsedRealtime() + ms;
-        while (!stop && SystemClock.elapsedRealtime() < end) {
+        while (!stopped(id) && SystemClock.elapsedRealtime() < end) {
             try {
                 Thread.sleep(Math.min(100, Math.max(1, end - SystemClock.elapsedRealtime())));
             } catch (InterruptedException ignored) {
@@ -323,7 +339,7 @@ public class MicService extends Service {
         }
     }
 
-    private void runLoop(String host, int port, String token) {
+    private void runLoop(int id, String host, int port, String token) {
         AudioRecord rec = null;
         WsClient client = null;
         long lastPing = 0;
@@ -333,12 +349,12 @@ public class MicService extends Service {
                 rec = openMic();
                 rec.startRecording();
             } catch (Exception e) {
-                setStatus("Mic error: " + e.getMessage());
+                if (!stopped(id)) setStatus("Mic error: " + e.getMessage());
                 running = false;
                 return;
             }
             byte[] buf = new byte[CHUNK];
-            while (!stop) {
+            while (!stopped(id)) {
                 if (client == null) {
                     setStatus("Connecting to " + host + "…");
                     try {
@@ -353,9 +369,11 @@ public class MicService extends Service {
                             public void onText(String text) {
                                 if (text == null) return;
                                 if (text.contains("superseded")) {
-                                    setStatus("Another phone took over");
-                                    stop = true;
-                                    stopSelf();
+                                    if (id == session) {
+                                        setStatus("Another phone took over");
+                                        session++;
+                                        stopSelf();
+                                    }
                                     return;
                                 }
                                 if (text.contains("\"hello\"")) {
@@ -380,11 +398,12 @@ public class MicService extends Service {
                             @Override
                             public void onClose(String why) {
                                 if (ws == c) ws = null;
-                                if (!stop) setStatus("Connection lost — retrying…");
+                                if (!stopped(id)) setStatus("Connection lost — retrying…");
                             }
                         }, 5000);
                         ws = c;
                         client = c;
+                        if (stopped(id)) break;
                         sentProfile = "";
                         lastPing = 0;
                         lastUsage = SystemClock.elapsedRealtime();
@@ -401,8 +420,8 @@ public class MicService extends Service {
                         }, "pocketmic-ws");
                         reader.start();
                     } catch (Exception e) {
-                        if (ws == null) setStatus("PC not reachable — retrying…");
-                        sleep(1200);
+                        if (ws == null && !stopped(id)) setStatus("PC not reachable — retrying…");
+                        sleep(id, 1200);
                         continue;
                     }
                 }
@@ -420,14 +439,14 @@ public class MicService extends Service {
                     }
                     rec.release();
                     rec = null;
-                    sleep(300);
-                    if (stop) break;
+                    sleep(id, 300);
+                    if (stopped(id)) break;
                     try {
                         rec = openMic();
                         rec.startRecording();
                     } catch (Exception e) {
-                        setStatus("Mic error — retrying…");
-                        sleep(1000);
+                        if (!stopped(id)) setStatus("Mic error — retrying…");
+                        sleep(id, 1000);
                     }
                     continue;
                 }
@@ -452,14 +471,21 @@ public class MicService extends Service {
                         addUsage(5);
                     }
                 } catch (Exception e) {
-                    ws = null;
+                    WsClient dead = client;
                     client = null;
-                    setStatus("Connection lost — retrying…");
+                    if (dead != null && ws == dead) ws = null;
+                    if (dead != null) {
+                        try {
+                            dead.close();
+                        } catch (Exception ignored) {
+                        }
+                    }
+                    if (!stopped(id)) setStatus("Connection lost — retrying…");
                 }
             }
         } finally {
             if (client != null) client.close();
-            ws = null;
+            if (ws == client) ws = null;
             if (rec != null) {
                 try {
                     rec.stop();
@@ -472,7 +498,7 @@ public class MicService extends Service {
 
     @Override
     public void onDestroy() {
-        stop = true;
+        session++;
         running = false;
         WsClient c = ws;
         ws = null;

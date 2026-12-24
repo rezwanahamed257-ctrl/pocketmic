@@ -140,7 +140,9 @@ PocketMic updates itself from GitHub Releases.
 - **No sound in Discord/Zoom/OBS.** Pick the exact microphone name shown in the Virtual mic card.
   Check that the PC output device is the cable (not your speakers).
 - **Echo.** Use headphones, or use VB-CABLE as the output device.
-- **The mic stops when the screen locks.** Use the native Android app, not Chrome.
+- **The mic stops when the screen locks.** Use the native Android app, not Chrome. Allow
+  PocketMic to run in the background: Settings → Apps → PocketMic → Battery → No restrictions.
+  The app asks for this the first time you start the mic.
 - **"App not installed" on an Android update.** Uninstall the old app once, then install the new
   APK. This only happens if the signing key changed.
 - **Reset the phone pairing.** Stop PocketMic, delete `%APPDATA%\pocketmic\token`, and start it
@@ -188,7 +190,7 @@ The APK builds without Gradle. You need JDK 17+, `android.jar` from an Android S
 (API 34) and a build-tools folder with `aapt2`, `zipalign`, `lib/d8.jar` and `lib/apksigner.jar`:
 
 ```bash
-JAVA_HOME=... ANDROID_JAR=... BUILD_TOOLS=... APK_VERSION_NAME=1.0.0 APK_VERSION_CODE=10000 \
+JAVA_HOME=... ANDROID_JAR=... BUILD_TOOLS=... APK_VERSION_NAME=1.0.1 APK_VERSION_CODE=10001 \
   bash android/build.sh
 # result: android/build/PocketMic.apk
 ```
@@ -206,8 +208,8 @@ mkdir -p dist
 cp target/release/pocketmic.exe dist/pocketmic.exe
 cp app/target/release/pocketmic-desktop.exe dist/pocketmic-desktop.exe
 cp android/build/PocketMic.apk android/build/PocketMic.apk.version dist/
-ISCC.exe /DMyAppVersion=1.0.0 installer\pocketmic.iss   # Inno Setup 6
-# result: dist/PocketMic-Setup-1.0.0.exe
+ISCC.exe /DMyAppVersion=1.0.1 installer\pocketmic.iss   # Inno Setup 6
+# result: dist/PocketMic-Setup-1.0.1.exe
 ```
 
 Releases are built and published by GitHub Actions. Maintainers: see
